@@ -440,6 +440,21 @@ describe('Interpreter', () => {
       expect(await interpreter.evaluate('range(3).length')).toBe(3);
     });
 
+    it('range counts down with a negative step', async () => {
+      const interpreter = jsPython();
+      expect(await interpreter.evaluate('range(3, 0, -1)')).toEqual([3, 2, 1]);
+      expect(await interpreter.evaluate('range(5, -1, -2)')).toEqual([5, 3, 1]);
+      expect(await interpreter.evaluate('range(0, 3, -1)')).toEqual([]);
+      expect(await interpreter.evaluate('range(0, 5, 2)')).toEqual([0, 2, 4]);
+      expect(await interpreter.evaluate('range(3)')).toEqual([0, 1, 2]);
+    });
+
+    it('range does not accept a zero step', async () => {
+      await expect(jsPython().evaluate('range(0, 3, 0)')).rejects.toThrow(
+        'range() step must not be zero'
+      );
+    });
+
     it('evaluate context overrides assigned values', async () => {
       const interpreter = jsPython().assignToScope({ value: 1, f: () => 'scope' });
       expect(await interpreter.evaluate('[value, f()]', { value: 2, f: () => 'context' })).toEqual([
