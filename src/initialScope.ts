@@ -37,12 +37,16 @@ export interface PackageToImport {
 }
 
 function range(start: number, stop = NaN, step = 1): number[] {
+  if (step === 0) {
+    throw new Error('range() step must not be zero');
+  }
+
   const arr: number[] = [];
   const isStopNaN = isNaN(stop);
   stop = isStopNaN ? start : stop;
   start = isStopNaN ? 0 : start;
   let i = start;
-  while (i < stop) {
+  while (step > 0 ? i < stop : i > stop) {
     arr.push(i);
     i += step;
   }
